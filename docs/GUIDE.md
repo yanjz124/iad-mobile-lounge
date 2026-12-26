@@ -72,6 +72,8 @@ You can use the same bindings as for any airplane. Nothing has to be set up for 
 
 **It does not move?** If you open the throttle while something holds the vehicle, the lamp of that button flashes: PARK BRK, CAB DOORS or REAR DOORS.
 
+**Changed in 0.7.0:** both vehicles are rebuilt inside and out from photos. The controls are the same. The Mobile Lounge has no CANOPY button any more, because it has no canopy.
+
 **Changed in 0.6.2:** the walls around the end doors are closed from the inside too, and the doors have rubber seals. The plate under the gauges shows the fleet number and code of the livery.
 
 **Changed in 0.6.1:** two more real vehicles, Plane-Mate 664 MO and Mobile Lounge 640 U. Plane-Mate 659 is now IL. More Mobile Lounges have the red side letter, and the Plane-Mates have the large state code on the rear too.
@@ -117,7 +119,7 @@ On top of that, a filter softens all sounds, so they are a little darker than th
 | Weight | 92,500 lb loaded | 76,500 lb, about 100,000 lb loaded | Published |
 | Top speed | 20 mph | 26 mph | 26 mph is as built. They are now limited to about 20 mph |
 | Engines | | Two of 172 hp | Published |
-| Wheelbase | 6.8 m | 11.4 m | **Scaled from photos** |
+| Wheelbase | 6.85 m | 11.4 m | **Scaled from photos** |
 | Windows, doors, tires, tower shape | | | **Scaled from photos** |
 | Lift travel | 3.4 m | 1.1 m | **Estimate** |
 | Floor height, lift speed, empty Plane-Mate weight | | | **Estimate** |
@@ -130,6 +132,8 @@ Published sources disagree on some heights and on capacity (71 seated plus stand
 I could not find these, so they are guesses or left out:
 
 - The real lift range and floor heights
+- The text on the sign above the cab door inside. WASHINGTON DULLES is a guess
+- Which way the rear doors of the Plane-Mate open. In the model they swing inward
 - The real cab layout. The console, radio, visor and other fittings in the model are my own design, not a copy
 - How the canopy moves in detail, and whether the Plane-Mate steers with both axles
 - The full list of repaints and small differences between individual vehicles. The liveries only change paint and numbers, not the shape
@@ -164,5 +168,6 @@ If you have photos of the cab or a data sheet with the lift range, those would i
 - FFXnow, September 2025, and WTOP, April 2020
 - The Points Guy, articles on the lounge refresh and history
 - About 100 public photos on Flickr, Wikimedia Commons, stock photo sites, news sites and YouTube, used only to read numbers, codes and shapes, and a 1962 Library of Congress photo
+- For 0.7.0, photos of 626, 628, 639, 656, 663 and 670, "mobile lounge 0014" on Wikimedia Commons, and DCist, June 21, 2023, for the shape of the ends and the passenger areas
 
 No model, texture or sound from another add-on is used. All of it was made for this project.
