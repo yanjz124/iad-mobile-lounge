@@ -26,6 +26,7 @@ The photos above are from X-Plane 12. These two are from MSFS 2024:
 |---|---|
 | ![Mobile Lounge cab, X-Plane 12](art/photos/inside/xplane-mobile-lounge-cab.jpg) Mobile Lounge, X-Plane 12 | ![Mobile Lounge passenger area, X-Plane 12](art/photos/inside/xplane-mobile-lounge-lounge.jpg) |
 | ![Plane-Mate cab, X-Plane 12](art/photos/inside/xplane-plane-mate-cab.jpg) Plane-Mate, X-Plane 12 | ![Plane-Mate passenger area, X-Plane 12](art/photos/inside/xplane-plane-mate-lounge.jpg) |
+| ![Mobile Lounge cab, MSFS 2024](art/photos/inside/msfs-mobile-lounge-cab.jpg) Mobile Lounge, MSFS 2024 | ![Mobile Lounge passenger area, MSFS 2024](art/photos/inside/msfs-mobile-lounge-lounge.jpg) |
 | ![Plane-Mate cab, MSFS 2024](art/photos/inside/msfs-plane-mate-cab.jpg) Plane-Mate, MSFS 2024 | ![Plane-Mate passenger area, MSFS 2024](art/photos/inside/msfs-plane-mate-lounge.jpg) |
 
 ## Download and install

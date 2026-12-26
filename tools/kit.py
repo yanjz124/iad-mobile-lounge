@@ -80,7 +80,8 @@ class Kit:
             o = []
             for cx, cy, a0 in ((b+m-r, d+m-r, 0), (a-m+r, d+m-r, 90), (a-m+r, c-m+r, 180), (b+m-r, c-m+r, 270)): o += [(cx+r*math.cos(math.radians(a0+90*i/seg)), cy+r*math.sin(math.radians(a0+90*i/seg))) for i in range(seg+1)]
             return o
-        loops = [(rr(w, r+w*.6), 0), (rr(w*.8, r+w*.5), -up), (rr(-w*.25, r), -up), (rr(-w*.5, r), 0), (rr(-w*.5, r), depth)]; n = len(loops[0][0]); V = [P(u, v, o) for l, o in loops for u, v in l]; F = []
+        ro = min(r+w*.6, 3.2*w)      # tight enough outside to hide the square corner of the hole
+        loops = [(rr(w, ro), 0), (rr(w*.8, ro-w*.1), -up), (rr(-w*.25, r), -up), (rr(-w*.5, r), 0), (rr(-w*.5, r), depth)]; n = len(loops[0][0]); V = [P(u, v, o) for l, o in loops for u, v in l]; F = []
         for k in range(len(loops)-1): F += [(k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i) for i in range(n)]
         s.add(node, mat, V, F, flip=flip, lod=1, angle=50)
     def bridge(s, node, mat, A, B, ya, yb, c, flip=False, lod=2):
