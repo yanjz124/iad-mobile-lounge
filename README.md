@@ -14,7 +14,11 @@ You drive them from the cab with normal flight controls. The body goes up and do
 | ![Mobile Lounge](art/photos/mobile-lounge-1-golden-hour.jpg) | ![Mobile Lounge at night](art/photos/mobile-lounge-5-night.jpg) |
 | ![Plane-Mate raised](art/photos/plane-mate-3-raised.jpg) | |
 
-All photos are from X-Plane 12.
+The photos above are from X-Plane 12. These two are from MSFS 2024:
+
+| | |
+|---|---|
+| ![Mobile Lounge in MSFS 2024](art/photos/msfs-mobile-lounge.jpg) | ![Plane-Mate raised with its canopy out, MSFS 2024](art/photos/msfs-plane-mate-dusk.jpg) |
 
 ## Download and install
 
@@ -30,7 +34,7 @@ Delete an older version first. Start at a ramp or gate, not in the air.
 ## What has been tested
 
 - **X-Plane 12.4.4 on Windows**: driving, steering, reverse, second cab, lift, doors, canopy, lights and sound output, all by script. Clicking the cab buttons with a mouse and VR are not tested.
-- **MSFS 2024**: version 0.4.0 was driven at Dulles. The rebuilt Mobile Lounge cab and the fleet liveries that came later have not been driven in the simulator yet.
+- **MSFS 2024**: version 0.6.1 was driven in MSFS 2024 at Dulles by script: driving, steering, braking, reverse, lift, rear doors and lights on both vehicles. The CAB DOORS and CANOPY buttons were clicked with a mouse. Two of the new Plane-Mate liveries were viewed in the simulator, not all of them.
 - **MSFS 2020**: not tested yet.
 
 ## Accuracy

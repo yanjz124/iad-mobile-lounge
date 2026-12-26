@@ -1,6 +1,6 @@
 # IAD Mobile Lounges for MSFS 2020 and 2024
 
-Version 0.6.1, test build. **The rebuilt Mobile Lounge cab has not been tested in the simulator yet.** Version 0.4.0 was tested in MSFS 2024 at Dulles: both vehicles load, drive, steer, open their doors and raise. **Not tested in MSFS 2020 yet.** Versions 0.3.2 to 0.3.4 closed the simulator when a vehicle was selected, because of the way the 3D model files were stored. That is fixed since 0.3.5. Please delete older versions.
+Version 0.6.1 was driven in MSFS 2024 at Dulles by script: driving, steering, braking, reverse, lift, rear doors and lights on both vehicles. The CAB DOORS and CANOPY buttons were clicked with a mouse. Two of the new Plane-Mate liveries were viewed in the simulator, not all of them. **Not tested in MSFS 2020 yet.** Versions 0.3.2 to 0.3.4 closed the simulator when a vehicle was selected, because of the way the 3D model files were stored. That is fixed since 0.3.5. Please delete older versions.
 
 Two drivable vehicles are included:
 
