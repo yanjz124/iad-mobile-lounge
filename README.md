@@ -14,11 +14,7 @@ You drive them from the cab with normal flight controls. The body goes up and do
 | ![Mobile Lounge](art/photos/mobile-lounge-1-golden-hour.jpg) | ![Mobile Lounge at night](art/photos/mobile-lounge-5-night.jpg) |
 | ![Plane-Mate raised](art/photos/plane-mate-3-raised.jpg) | |
 
-The photos above are from X-Plane 12. These two are from MSFS 2024:
-
-| | |
-|---|---|
-| ![Mobile Lounge in MSFS 2024](art/photos/msfs-mobile-lounge.jpg) | ![Plane-Mate raised with its canopy out, MSFS 2024](art/photos/msfs-plane-mate-dusk.jpg) |
+All photos are from X-Plane 12.
 
 ### Inside
 
@@ -26,8 +22,6 @@ The photos above are from X-Plane 12. These two are from MSFS 2024:
 |---|---|
 | ![Mobile Lounge cab, X-Plane 12](art/photos/inside/xplane-mobile-lounge-cab.jpg) Mobile Lounge, X-Plane 12 | ![Mobile Lounge passenger area, X-Plane 12](art/photos/inside/xplane-mobile-lounge-lounge.jpg) |
 | ![Plane-Mate cab, X-Plane 12](art/photos/inside/xplane-plane-mate-cab.jpg) Plane-Mate, X-Plane 12 | ![Plane-Mate passenger area, X-Plane 12](art/photos/inside/xplane-plane-mate-lounge.jpg) |
-| ![Mobile Lounge cab, MSFS 2024](art/photos/inside/msfs-mobile-lounge-cab.jpg) Mobile Lounge, MSFS 2024 | ![Mobile Lounge passenger area, MSFS 2024](art/photos/inside/msfs-mobile-lounge-lounge.jpg) |
-| ![Plane-Mate cab, MSFS 2024](art/photos/inside/msfs-plane-mate-cab.jpg) Plane-Mate, MSFS 2024 | ![Plane-Mate passenger area, MSFS 2024](art/photos/inside/msfs-plane-mate-lounge.jpg) |
 
 ## Download and install
 
@@ -42,8 +36,8 @@ Delete an older version first. Start at a ramp or gate, not in the air.
 
 ## What has been tested
 
-- **X-Plane 12.4.4 on Windows**: driving, steering, reverse, second cab, lift, doors, canopy, lights and sound output, all by script. Clicking the cab buttons with a mouse and VR are not tested.
-- **MSFS 2024**: version 0.6.1 was driven in MSFS 2024 at Dulles by script: driving, steering, braking, reverse, lift, rear doors and lights on both vehicles. The CAB DOORS and CANOPY buttons were clicked with a mouse. Two of the new Plane-Mate liveries were viewed in the simulator, not all of them.
+- **X-Plane 12 on Windows**: version 0.7.0, driving, steering, brakes, reverse, second cab, lift, doors, canopy and rear stairs, all by script. Clicking the cab buttons with a mouse and VR are not tested.
+- **MSFS 2024**: version 0.7.0 has not been opened in the simulator yet. It passes the file checks and the driving tests outside the simulator. Version 0.6.1 was driven at Dulles by script: driving, steering, braking, reverse, lift, rear doors and lights on both vehicles.
 - **MSFS 2020**: not tested yet.
 
 ## Accuracy

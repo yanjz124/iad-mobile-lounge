@@ -1,7 +1,7 @@
 """Small modeling kit on top of Blender meshes. Axes: x right, y forward, z up, meters, z=0 is the ground."""
 import bpy, bmesh, math, numpy as np
 from mathutils import Vector, Matrix, Quaternion
-TILE = dict(PAINT_WHITE=2.0, CHASSIS=1.5, CAB_GRAY=1.5, RUBBER=1.0, CANOPY=.8, ALUMINUM=1.0, FLOOR=1.0, SEAT=.6, LINING=1.5)
+TILE = dict(PAINT_WHITE=2.0, ROOF=2.8, FABRIC=.35, CHASSIS=1.5, CAB_GRAY=1.5, RUBBER=1.0, CANOPY=.8, ALUMINUM=1.0, FLOOR=1.0, SEAT=.8, LINING=2.0, VINYL=1.0, GREASE=1.5)
 
 class Kit:
     def __init__(s): s.nodes = {}; s.parts = []; s.anims = {}; s.order = []
@@ -26,9 +26,48 @@ class Kit:
                     l[L].uv = (p[0]/T+.37, p[1]/T+.11)
         big = [f for f in bm.faces if len(f.verts) > 4]
         if big: bmesh.ops.triangulate(bm, faces=big)
-        bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth', [True]*len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(angle)); me.update()
+        bm.to_mesh(me); bm.free(); me.polygons.foreach_set('use_smooth', [True]*len(me.polygons)); me.set_sharp_from_angle(angle=math.radians(180 if bevel else angle)); me.update()
+        if bevel: s.weighted(me)
         s.parts.append((node, mat, me, lod)); return me
+    @staticmethod
+    def weighted(me):
+        """Normals weighted by face area: large faces stay flat and the narrow bevels between them catch the light like a real rounded edge."""
+        n = np.zeros((len(me.vertices), 3)); fn = np.empty(len(me.polygons)*3); me.polygons.foreach_get('normal', fn); fn = fn.reshape(-1, 3); ar = np.empty(len(me.polygons)); me.polygons.foreach_get('area', ar)
+        for f, q, a in zip(me.polygons, fn, ar): n[list(f.vertices)] += q*a
+        l = np.linalg.norm(n, axis=1, keepdims=True); n = np.where(l > 1e-12, n/np.maximum(l, 1e-12), (0, 0, 1)); me.normals_split_custom_set_from_vertices(n.tolist())
     # --- primitives
+    def loft(s, node, mat, loops, lod=1, angle=40, inward=False, cap=False, closed=True, uv=None):
+        """Skin over a row of outlines with the same number of points each. cap closes both ends."""
+        m = len(loops[0]); V = [Vector(p) for l in loops for p in l]; F = [(i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j) for i in range(len(loops)-1) for j in range(m if closed else m-1)]
+        if cap: F += [tuple(range(m))[::-1], tuple(range(len(V)-m, len(V)))]
+        c0 = sum(V, Vector())/len(V); mid = len(loops)//2; vol = 0          # turn the skin so that it faces away from the row of centers
+        for i in range(len(loops)-1):
+            c = sum((Vector(p) for p in loops[i]+loops[i+1]), Vector())/(2*m)
+            for f in F[i*(m if closed else m-1):(i+1)*(m if closed else m-1)]:
+                a, b, d, e = (V[q] for q in f); vol += (d-a).cross(e-b).dot((a+b+d+e)/4-c)
+        s.add(node, mat, V, F, uv=uv, flip=(vol < 0) != inward, lod=lod, angle=angle)
+    def sweep(s, node, mat, pts, r, seg=8, lod=1, closed=False, cap=True):
+        """Round tube along a path, with mitered bends."""
+        pts = [Vector(p) for p in pts]; n = len(pts); loops = []; ref = None
+        for i, p in enumerate(pts):
+            a = pts[i-1] if i or closed else p; b = pts[(i+1) % n] if i < n-1 or closed else p; t = (b-a).normalized()
+            if ref is None: ref = t.orthogonal().normalized()
+            ref = (ref-t*ref.dot(t)).normalized(); w = t.cross(ref); loops.append([p+ref*r*math.cos(2*math.pi*j/seg)+w*r*math.sin(2*math.pi*j/seg) for j in range(seg)])
+        if closed: loops.append(loops[0])
+        s.loft(node, mat, loops, lod, 60, cap=cap and not closed)
+    @staticmethod
+    def bend(pts, r, n=4):
+        """Rounds the corners of a path for sweep()."""
+        pts = [Vector(p) for p in pts]; o = [pts[0]]
+        for a, b, c in zip(pts, pts[1:], pts[2:]):
+            u = (a-b); v = (c-b); q = min(r, u.length*.48, v.length*.48); u = b+u.normalized()*q; v = b+v.normalized()*q
+            for i in range(n+1): t = i/n; o.append(u*(1-t)**2+b*2*t*(1-t)+v*t*t)
+        return o+[pts[-1]]
+    @staticmethod
+    def rrect(hx, hz, r, seg=4, cx=0, cz=0):
+        o = []
+        for x, z, a0 in ((hx-r, hz-r, 0), (-hx+r, hz-r, 90), (-hx+r, -hz+r, 180), (hx-r, -hz+r, 270)): o += [(cx+x+r*math.cos(math.radians(a0+90*i/seg)), cz+z+r*math.sin(math.radians(a0+90*i/seg))) for i in range(seg+1)]
+        return o
     def box(s, node, mat, c, d, bevel=.01, rot=None, lod=2, seg=1):
         v = [Vector((sx*d[0]/2, sy*d[1]/2, sz*d[2]/2)) for sx in (-1, 1) for sy in (-1, 1) for sz in (-1, 1)]
         if rot is not None: v = [rot @ p for p in v]
@@ -74,13 +113,13 @@ class Kit:
             s.add(node, reveal, V, F, flip=not flip if k < len(holes) else flip, lod=1)
         if glass:
             for (a, b, c, d) in holes: s.add(node, glass, [P(a, c, thick*gdepth), P(b, c, thick*gdepth), P(b, d, thick*gdepth), P(a, d, thick*gdepth)], [(0, 1, 2, 3)], flip=flip, lod=2)
-    def gasket(s, node, P, h, r, mat='RUBBER', w=.03, up=.012, depth=.04, flip=False, seg=5):
+    def gasket(s, node, P, h, r, mat='RUBBER', w=.03, up=.012, depth=.04, flip=False, seg=5, ro=None):
         a, b, c, d = h
         def rr(m, r):
             o = []
             for cx, cy, a0 in ((b+m-r, d+m-r, 0), (a-m+r, d+m-r, 90), (a-m+r, c-m+r, 180), (b+m-r, c-m+r, 270)): o += [(cx+r*math.cos(math.radians(a0+90*i/seg)), cy+r*math.sin(math.radians(a0+90*i/seg))) for i in range(seg+1)]
             return o
-        ro = min(r+w*.6, 3.2*w)      # tight enough outside to hide the square corner of the hole
+        ro = ro or min(r+w*.6, 3.2*w)      # tight enough outside to hide the square corner of the hole
         loops = [(rr(w, ro), 0), (rr(w*.8, ro-w*.1), -up), (rr(-w*.25, r), -up), (rr(-w*.5, r), 0), (rr(-w*.5, r), depth)]; n = len(loops[0][0]); V = [P(u, v, o) for l, o in loops for u, v in l]; F = []
         for k in range(len(loops)-1): F += [(k*n+i, k*n+(i+1) % n, (k+1)*n+(i+1) % n, (k+1)*n+i) for i in range(n)]
         s.add(node, mat, V, F, flip=flip, lod=1, angle=50)

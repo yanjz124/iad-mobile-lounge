@@ -1,5 +1,17 @@
 # Changes
 
+## 0.7.0
+
+Both vehicles are rebuilt inside and out, for MSFS and X-Plane. Sizes were measured again from photos, by perspective.
+
+- **Plane-Mate:** new proportions, uneven window spacing as on the real one, a thin hood over the rear with two deep housings for the folding stairs, padded bars around the canopy, a cab that sits farther forward, dark lift columns, diagonal arms under the raised body, block tread tires and larger state codes.
+- **Mobile Lounge:** the two ends now differ as on the real one. The front has the pod with STAND CLEAR below the cab, the rear a rounded cab floor and a grille. New window layout, fluted sides, fenders with arrow turn lamps, a skirt around the lift, a curved hood over the windshield and round-edged ends.
+- **Passenger areas:** black benches, red carpet, poles, rails with hanging loops, light panels and a sign above the cab door, after photos of the real cabins. The text on the sign is a guess.
+- **Cabs:** new dashboard, gauges, steering wheel, seat and radio. I found no photo of the real cab from inside, so this is still my own design. The Mobile Lounge has a blank plate where the Plane-Mate has the CANOPY button.
+- **Paint:** new surfaces with seams, rivets, streaks and wear. Small lettering no longer turns pale at a distance. The 1962 livery is clean, without modern reflective tape.
+- The Mobile Lounge's wipers sweep across the glass. They swept above it before.
+- Checked in X-Plane 12 at Dulles by script: driving, steering, brakes, reverse, second cab, lift, doors, canopy and rear stairs. **This version has not been opened in MSFS 2020 or 2024 yet.** The MSFS package passes its file checks and the driving tests outside the simulator.
+
 ## 0.6.2
 
 - **Both vehicles, MSFS and X-Plane:** the walls around the end doors now have an inside face. Before, you could see outside past the closed doors from the passenger area.
