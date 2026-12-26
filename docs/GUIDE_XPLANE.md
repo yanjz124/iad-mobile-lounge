@@ -1,6 +1,6 @@
 # IAD Mobile Lounges for X-Plane 12
 
-Version 0.1.0, first test build. Tested in X-Plane 12.4.4 on Windows at Dulles. **Windows only for now.** It is separate from the MSFS version, and uses the same models, liveries and sounds.
+Version 0.6.1, the first one for X-Plane. The number follows the MSFS version. Tested in X-Plane 12.4.4 on Windows at Dulles. **Windows only for now.** It is separate from the MSFS version, and uses the same models, liveries and sounds.
 
 - **IAD Plane-Mate 663**: the type with two towers, a screw lift and a canopy that closes against an aircraft.
 - **IAD Mobile Lounge 626**: the original 1962 type with a flat roof, a cab at each end and a scissor lift.
