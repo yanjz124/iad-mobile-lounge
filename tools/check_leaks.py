@@ -1,5 +1,6 @@
 """blender -b --factory-startup -P check_leaks.py -- PM|ML : looks around from the passenger area with the doors closed and stops if the outside shows anywhere but through glass.
 The simulators draw only the front of a surface, so a wall with no inside face is a hole."""
+import bpy                                                                 # first: as a Python package it makes mathutils available
 import sys, os, math, collections
 import numpy as np
 from mathutils import Vector, Matrix

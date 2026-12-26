@@ -72,6 +72,8 @@ You can use the same bindings as for any airplane. Nothing has to be set up for 
 
 **It does not move?** If you open the throttle while something holds the vehicle, the lamp of that button flashes: PARK BRK, CAB DOORS or REAR DOORS.
 
+**Changed in 0.6.2:** the walls around the end doors are closed from the inside too, and the doors have rubber seals. The plate under the gauges shows the fleet number and code of the livery.
+
 **Changed in 0.6.1:** two more real vehicles, Plane-Mate 664 MO and Mobile Lounge 640 U. Plane-Mate 659 is now IL. More Mobile Lounges have the red side letter, and the Plane-Mates have the large state code on the rear too.
 
 **Changed in 0.6.0:** liveries for the real fleet. The controls and the vehicles are the same as in 0.5.0.
