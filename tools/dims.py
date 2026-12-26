@@ -1,5 +1,6 @@
 """Key dimensions in meters. s = distance back from the front of the body. SRC = published, PHOTO = scaled from photos, EST = estimate."""
 class PM:   # Plane-Mate (tower type)
+    kind = 'PM'
     L = 15.2            # body only, cab adds 1.26 -> 16.46 overall (SRC 54 ft)
     HW = 2.36           # half width (SRC 15-16 ft wide)
     z0, z1 = 1.60, 4.45 # textured side band. Roof crown 4.57 (SRC 15 ft)
@@ -14,6 +15,7 @@ class PM:   # Plane-Mate (tower type)
     empty_lb, gross_lb = 65000, 92500             # gross SRC, empty EST
     vmax_mph = 20; cg = 1.40                      # cg height EST
 class ML:   # original Mobile Lounge (flat roof, scissor lift)
+    kind = 'ML'
     L = 15.3; HW = 2.44                            # SRC 16 ft wide
     z0, z1 = 2.42, 5.18; roof = 5.33               # SRC 17.5 ft
     axle_f, axle_r = 1.95, 13.35                   # PHOTO

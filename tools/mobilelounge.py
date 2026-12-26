@@ -23,9 +23,11 @@ class MobileLounge(Base):
         for e, s0, end, dn in ((1, 0, 'front', 'DOOR_F'), (-1, L, 'rear', 'DOOR_R')):
             d = lambda a: y(s0)+e*a; dr = {}
             k.bridge(B, W, out, big, d(-.02), d(-.02), c, flip=e > 0); k.ring(W, big, big, d(-.02), d(.16), c, 'out'); k.ring(W, big, r1, d(.16), d(.20), c, end); k.ring(W, r1, r2, d(.20), d(-.16), c, 'in')
+            k.end_wall(out, r2, .16 if e > 0 else L-.16, c, e)
             k.box(B, G, (0, d(-.14), 4.92), (3.98, .07, .16), .01)
             for sd, nm in ((-1, 'L'), (1, 'R')):
                 dr.update(k.bifold(dn+nm, 1.96, .72, 2.80, 4.84, .12 if e > 0 else L-.12, e, G, [(.27, .73, 3.50, 4.60)], sd))
+                k.box(B, G, (sd*.688, d(-.145), 3.80), (.056, .07, 2.12), .006)      # post between the door and the cab
                 k.decal(f'{dn}{nm}_A', (sd*1.65, d(-.112), 3.12), (-e, 0, 0), .58, .58, 'ML_CODE'); k.mirror(sd, .35 if e > 0 else L-.35, 4.0, 2.44, .42, e, 1.0)
                 k.prism(B, W, [(sd*x, z) for x, z in ((.70, 2.74), (2.36, 2.74), (2.36, 2.52), (2.22, 2.44), (.70, 2.09))], d(-.45), d(.215), axis='y', bevel=.012)      # white panel under the doors, lower toward the cab
             k.anim('IADML_DOOR_FRONT' if e > 0 else 'IADML_DOOR_REAR', dr)

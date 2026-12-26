@@ -40,7 +40,7 @@ def acf(which, d):
     arr('acf/_idle_rat', 2, [.5, .5])
     order = sorted(d['files'], key=lambda f: ({'LIGHTS': 1, 'DECALS': 2, 'GLASS': 3}.get(f[2], 0), f[0])); s('_obja/count', len(order))
     for i, (f, inside, tex) in enumerate(order):
-        fl = 6157 if 'cockpit' in f else 8194 if tex == 'GLASS' and not inside else 8195 if tex == 'GLASS' else 2 if tex == 'DECALS' else 9 if inside else 24
+        fl = 6157 if 'cockpit' in f else 8194 if tex == 'GLASS' and not inside else 8195 if tex == 'GLASS' else 2 if tex == 'DECALS' and not inside else 9 if inside else 24
         o = f'_obja/{i}/_'; s(o+'v10_att_file_stl', '../'+f if 'cockpit' in f else f); s(o+'obj_flags', fl)
         for k in ('body', 'gear', 'wing'): s(o+'v10_att_'+k, -1)
         for k in ('phi_ref', 'psi_ref', 'the_ref', 'x_acf_prt_ref', 'y_acf_prt_ref', 'z_acf_prt_ref'): s(o+'v10_att_'+k, 0.)

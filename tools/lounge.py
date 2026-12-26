@@ -26,7 +26,7 @@ MATS.update(
 # decal atlas cells: u0, u1, v0, v1
 CELL = dict(ML_NUM=(0, .5, .75, 1), ML_CODE=(.5, .75, .75, 1), PM_NUM=(.75, 1, .75, 1), CAUTION=(0, .25, .625, .75),
             PM_CODE=(.25, .5, .625, .75), WARN=(.5, .625, .625, .75), TAPE=(.625, 1, .63, .745),
-            ML_RED=(0, .25, .375, .625))
+            ML_RED=(0, .25, .375, .625), PM_PLATE=(.375, .875, .5, .625), ML_PLATE=(.375, .875, .359375, .484375))
 
 
 class Base(Kit):
@@ -48,6 +48,10 @@ class Base(Kit):
     def ring(k, mat, A, B, ya, yb, c, face, node='BODY'):
         """front/rear: annulus with B inside A. out/in: tube surface seen from outside or inside."""
         k.bridge(node, mat, A, B, ya, yb, c, flip=dict(front=True, rear=False, out=yb > ya)[face] if face != 'in' else yb < ya)
+
+    def end_wall(k, out, opening, s, c, end):
+        """Inside face of the wall around the end doors. Its outer edge lies within the thickness of the side walls and the roof."""
+        k.bridge('BODY', 'LINING', [(x*.985, c[1]+(z-c[1])*.985) for x, z in out], opening, k.y(s), k.y(s), c, flip=end < 0)
 
     def trim(k, P, h, r, thick, flip): k.gasket('BODY', lambda u, v, o: P(u, v, thick-o), h, r, 'RUBBER', w=.02, up=.008, depth=thick*.5, flip=not flip, seg=4)    # the same frame seen from inside
 
@@ -92,7 +96,7 @@ class Base(Kit):
     def interior(k, clear_f, clear_r, posts=()):
         D = k.D; L = D.L; w = 2.18; c = D.z1-.20; y = k.y
         k.box('BODY', 'FLOOR', (0, y(L/2), D.floor-.04), (w*2+.1, L-.35, .08), bevel=0, lod=1)
-        k.box('BODY', 'LINING', (0, y(L/2), c+.03), (w*2-.2, L-.4, .05), bevel=0, lod=1)
+        k.box('BODY', 'LINING', (0, y(L/2), c+.03), (k.hw(c+.055)*2-.07, L-.3, .05), bevel=0, lod=1)
         k.node('LT_CABIN', 'BODY')
         for x in (-1.05, 1.05): k.box('LT_CABIN', 'L_CABIN', (x, y(L/2), c-.01), (.22, L-2.6, .035), bevel=.008, lod=1)
 
@@ -119,6 +123,8 @@ class Base(Kit):
             P = lambda u, z, o, x0=x0, x1=x1: Vector((sd*(x0+(x1-x0)*u), yy-end*o, z))
             k.wall(nd, P, [g, 1-g], [z0+.005, z1-.005], holes, .045, mat, mat, mat, flip=flip, glass='GLASS')
         k.cyl(a, 'ALUMINUM', (sd*(xo-w+.10), yy+end*.05, z0+.80), (sd*(xo-w+.10), yy+end*.05, z0+1.35), .011, 8, lod=1)
+        zm, h, yd = (z0+z1)/2, z1-z0-.012, yy-end*.0225                       # rubber seals: hinge side, fold and closing edge
+        k.box('BODY', 'RUBBER', (sd*(xo+.008), yd, zm), (.036, .030, h), .004, lod=1); k.box(a, 'RUBBER', (sd*(xo-w), yd, zm), (.022, .030, h), .004, lod=1); k.box('BODY', 'RUBBER', (sd*xi, yd-end*.031, zm), (.030, .012, h), .003, lod=1)
         turn = sd*end
         return {a: lambda t: (O, rot(Z, turn*84*t), ONE), b: lambda t: (O, rot(Z, -turn*168*t), ONE)}
 
@@ -134,7 +140,7 @@ class Base(Kit):
             k.gasket('BODY', Q, h, .05, w=.022, flip=sd*end > 0); k.trim(Q, h, .05, .05, sd*end > 0)
         k.box('BODY', mat, (0, (y(front+rake*.9)+y(back))/2, z1), (half*2+.04, abs(front-back)-rake*.8, .07), .025)
         k.box('BODY', mat, (0, (y(front)+y(back))/2, z0), (half*2-.004, abs(front-back)-.01, .06), .02)
-        k.box('BODY', 'LINING', (0, y(back), (z0+z1)/2), (half*2-.01, .05, z1-z0), .01, lod=1)
+        k.box('BODY', 'LINING', (0, y(back), (z0+z1)/2), (half*2+.006, .05, z1-z0), .01, lod=1)
         # hinged at the bottom corner on the driver's left, parked along the bottom edge so that it does not block the view
         w = 'WIPER_F' if end > 0 else 'WIPER_R'; yw = yf(wz[0])+end*.03; a = Vector((-end*.5, yw, wz[0]+.03)); k.node(w, 'BODY', a); X = Vector((end, 0, 0))
         r = min(.84, wz[1]-wz[0]-.06); n = Vector((0, 1, end*rake/(z1-wz[0]+.1))).normalized()
@@ -194,7 +200,7 @@ class Base(Kit):
             p = lambda a, b: T((dx+a, .10+b, .008)); V = [p(m*.066, s*.066), p(-m*.012+s*.004, -s*.012-m*.004), p(-m*.012-s*.004, -s*.012+m*.004)]
             k.add(nd, 'NEEDLE', V, [(0, 1, 2)], lod=1); k.add(nd, 'NEEDLE', V, [(2, 1, 0)], lod=1)
             k.anim('IADML_'+('SPEED' if i == 0 else 'LIFTDIAL'), {nd: lambda t: (O, Quaternion(nz, math.radians(-270*t)), ONE)})
-        plate(n, -.325, -.06, .16, .039, .003, cell(0, 1800, 1023, 2047))
+        plate(n, -.325, -.06, .16, .040, .003, cell(0, 1800, 1023, 2047)); k.decal(n, T((-.325, -.06, .0045)), X, .312, .078, k.D.kind+'_PLATE', up=q @ Y)      # fleet number and code, different for each livery
         for i in range(12):
             cx, cy = i % 4, i//4; px = .215+cx*.096; py = .145-cy*.066; nd = k.node(f'BTN_{i}', n, T((px, py, 0))); w, h = .044, .026
             k.box(nd, 'BLACK', T((px, py, .004)), (w*2+.004, h*2+.004, .012), .002, q, 1); plate(nd, px, py, w, h, .0115, cell(cx*512+8, cy*256+8, cx*512+504, cy*256+248))

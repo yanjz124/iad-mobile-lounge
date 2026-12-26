@@ -156,6 +156,8 @@ def decals(num_pm, code_pm, num_ml, code_ml, ink=(133, 20, 24), red_ml='', size=
     d.polygon([(1152, 560), (1084, 690), (1220, 690)], outline=(20, 20, 20, 255), width=9); d.text((1152, 645), "!", (20, 20, 20, 255), f(84), anchor='mm')  # F 1024..1280 x 512..768
     for i in range(8): d.rectangle((1280+i*96, 512, 1280+i*96+95, 767), fill=((168, 18, 20, 255) if i % 2 == 0 else (225, 225, 225, 255)))           # G 1280..2048 reflective tape
     d.text((256, 1024), red_ml, (158, 16, 26, 255), f(480), anchor='mm')                                       # H 0..512 x 768..1280 ML red side letter
+    for y0, t in ((768, f'{num_pm} {code_pm}'), (1056, f'{num_ml} {code_ml}')):                                 # I 768..1792 x 768..1024 and 1056..1312 plate in the cab
+        d.rectangle((768, y0, 1791, y0+255), fill=(22, 22, 23, 255)); d.text((1280, y0+128), t.strip(), (200, 200, 190, 255), f(170), anchor='mm')
     arr = np.asarray(im, np.float32)/255; al = arr[..., 3]*(.86+.14*(noise(H, W, 60, 3, 301) > .33))
     if size < H:                                                      # liveries carry a smaller copy, averaged with the alpha as weight
         n = H//size; a = arr[..., :3]*al[..., None]; q = lambda m: m.reshape(size, n, size, n, -1).mean((1, 3)); s = q(al); rgb = q(a)/np.maximum(s, 1e-4); flat = q(arr[..., :3])
@@ -179,7 +181,7 @@ def console():
                 if k % 2 == 0: dr.text((cx+r*.64*np.cos(a), cy-r*.64*np.sin(a)), f"{k//2*step:g}", c, f(74), anchor='mm')
             dr.text((cx, cy+r*.42), title, c, f(62), anchor='mm'); dr.text((cx, cy+r*.60), unit, c, f(50), anchor='mm')
     dial(512, 1312, 480, 30, 5, "SPEED", "MPH"); dial(1536, 1312, 480, 12, 2, "BODY LIFT", "FEET")
-    d.rectangle((0, 1800, 1023, 2047), fill=(22, 22, 23)); d.text((512, 1924), "MOBILE LOUNGE  IAD", (200, 200, 190), f(80), anchor='mm')
+    d.rectangle((0, 1800, 1023, 2047), fill=(22, 22, 23))      # blank plate, the fleet number on it comes from the decals
     arr = np.asarray(im, np.float32)/255; w = noise(H, W, 6, 5, 401); hgt = blur(np.asarray(im.convert('L'), np.float32)/255, 2)*.004
     save("CONSOLE", arr**2.2*0+arr*(.9+.2*w[..., None]), .5+.2*w, full(H, W, 0), full(H, W, 1), normal(hgt, (1200, 1200), False), emis=np.asarray(em, np.float32)/255)
 
