@@ -1,0 +1,1 @@
+const m=new WebAssembly.Module(require('fs').readFileSync('build/wasm/iad_mobile_lounge.wasm'));console.log(WebAssembly.Module.imports(m).map(x=>x.module+'.'+x.name).join('\n'));console.log(WebAssembly.Module.exports(m).map(x=>x.name).join(' '))

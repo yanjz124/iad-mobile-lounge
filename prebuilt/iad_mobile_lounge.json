@@ -1,0 +1,7 @@
+{
+  "sources": {
+    "src/module.cpp": "ae3d234afbe28139bf063f99aba18418e7ebf5222c4948af4f0aab04d1b246be",
+    "src/drive.h": "9d97e285e173fd16ec0cb56d24c01f3a2d1d1828e714427a9a3e8517cfddd05e"
+  },
+  "wasm": "617ef7056b8d887a38acd8c51d3e7462473ffd67592de71deba79784438eaa4c"
+}

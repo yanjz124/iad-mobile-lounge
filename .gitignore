@@ -1,0 +1,7 @@
+# built or local only
+/build/
+/dist/
+/shots/
+/xp/
+/.claude/
+__pycache__/
