@@ -2,6 +2,7 @@
 X-Plane axes: x right, y up, z back. The origin is the center of gravity, as in the MSFS version."""
 import sys, os, math, json
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import bpy                                                                 # first: as a Python package it makes mathutils available
 import numpy as np, lounge
 from mathutils import Vector
 from xplane_tables import FLAT, CELLS, BUTTONS, GLASS_MATS, LAMP
