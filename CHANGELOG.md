@@ -6,7 +6,7 @@
 - Rubber seals around the door leaves and posts beside the cab close the narrow slits that were left. The Mobile Lounge's ceiling now reaches the side walls.
 - The plate under the gauges shows the vehicle's fleet number and code, such as 626 G, and changes with the livery. It said "MOBILE LOUNGE IAD" before, which was not based on a photo of the real cab.
 - Plane-Mate: the frame of the narrow window beside the cab no longer has square corners sticking out.
-- Checked from inside both vehicles in MSFS 2024 and X-Plane 12: the end walls are closed and the plates are right. The window frame was fixed after that check.
+- Checked from inside both vehicles in MSFS 2024 and X-Plane 12: the end walls are closed and the plates are right. The window frame was checked in MSFS only.
 - Every build now checks that the outside is visible from the passenger area only through glass.
 
 ## 0.6.1
