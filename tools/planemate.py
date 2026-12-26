@@ -21,10 +21,12 @@ class PlaneMate(Base):
         k.ring(W, out, rect, y(0), y(-.03), c, 'front'); k.ring('RUBBER', rect, rect, y(-.03), y(.30), c, 'in')
         k.prism(B, W, [(y(-.02), 1.66), (y(-.02), 1.33), (y(.25), 1.28), (y(2.7), 1.34), (y(3.3), 1.62)], -2.08, 2.08, bevel=.03)
         k.ring(W, out, rect, y(L), y(L+.03), c, 'rear'); k.ring('RUBBER', rect, rect, y(L+.03), y(L-.10), c, 'in')
+        k.end_wall(out, rect, .30, c, 1); k.end_wall(out, rect, L-.10, c, -1)
         k.box(B, W, (0, y(L), 2.96), (1.24, .07, 2.20), .012); k.box(B, W, (0, y(L), 4.15), (3.9, .07, .18), .01); k.box(B, A, (0, y(L), 1.82), (3.9, .09, .08), .01)
         rear = {}; front = {}
         for sd, nm in ((-1, 'L'), (1, 'R')):
             rear.update(k.bifold('DOOR_R'+nm, 1.93, .64, 1.86, 4.06, L, -1, W, [], sd))
+            k.box(B, W, (sd*.718, y(.125), 2.96), (.076, .07, 2.24), .006); k.box(B, W, (sd*.622, y(L-.02), 2.96), (.03, .06, 2.24), .004)      # posts between the doors and the cab, and beside the rear panel
             k.decal(f'DOOR_R{nm}_A', (sd*1.62, y(L)-.004, 2.55), X, .46, .23, 'CAUTION')
             front.update(k.bifold('DOOR_F'+nm, 1.93, .76, 1.86, 4.04, .10, 1, W, [(.17, .83, 2.15, 2.86), (.17, .83, 2.92, 3.86)], sd))
         k.anim('IADML_DOOR_REAR', rear); k.anim('IADML_DOOR_FRONT', front)

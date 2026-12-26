@@ -1,5 +1,12 @@
 # Changes
 
+## 0.6.2
+
+- **Both vehicles, MSFS and X-Plane:** the walls around the end doors now have an inside face. Before, you could see outside past the closed doors from the passenger area.
+- Rubber seals around the door leaves and posts beside the cab close the narrow slits that were left. The Mobile Lounge's ceiling now reaches the side walls.
+- The plate under the gauges shows the vehicle's fleet number and code, such as 626 G, and changes with the livery. It said "MOBILE LOUNGE IAD" before, which was not based on a photo of the real cab.
+- Every build now checks that the outside is visible from the passenger area only through glass.
+
 ## 0.6.1
 
 First release on GitHub, and the first version for X-Plane 12.

@@ -63,6 +63,7 @@ def check_xplane():
 
 
 def common():
+    for v in ('PM', 'ML'): blender(f'holes in the {v} body', 'tools/check_leaks.py', v)
     python('textures and liveries', 'tools/textures.py', 'build/tex'); python('sounds', 'tools/sounds.py', 'build/snd')
 
 
