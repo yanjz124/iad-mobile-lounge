@@ -10,7 +10,10 @@ Both vehicles are rebuilt inside and out, for MSFS and X-Plane. Sizes were measu
 - **Cabs:** new dashboard, gauges, steering wheel, seat and radio. I found no photo of the real cab from inside, so this is still my own design. The Mobile Lounge has a blank plate where the Plane-Mate has the CANOPY button.
 - **Paint:** new surfaces with seams, rivets, streaks and wear. Small lettering no longer turns pale at a distance. The 1962 livery is clean, without modern reflective tape.
 - The Mobile Lounge's wipers sweep across the glass. They swept above it before.
-- Checked in X-Plane 12 at Dulles by script: driving, steering, brakes, reverse, second cab, lift, doors, canopy and rear stairs. **This version has not been opened in MSFS 2020 or 2024 yet.** The MSFS package passes its file checks and the driving tests outside the simulator.
+- **X-Plane: a hardware throttle, rudder, yoke, toe brakes and flap lever should now work.** The plugin moves the vehicle itself, and while it does, X-Plane very likely stops passing joystick axes on to the values that the plugin was reading. Tests by script did not show it, because they write those values directly. The plugin now reads the axes themselves. The parking brake keys and switch are handled by the plugin for the same reason, and the throttle keys if X-Plane ignores them. `Log.txt` says which axis the throttle follows. This passes new tests outside the simulator and **has not been driven with real hardware yet.**
+- X-Plane: a throttle lever below idle counts as idle. Use the reverser toggle, a held reverser switch or a reverse axis to back up. A flap lever that was left down before loading no longer raises the body, and one that is moved up while driving lowers it at the next stop.
+- MSFS: no change to the controls. New tests cover slow lever movement, both pedals and half pressed toe brakes.
+- Checked in X-Plane 12 at Dulles by script, before the change to the hardware controls: driving, steering, brakes, reverse, second cab, lift, doors, canopy and rear stairs. **This version has not been opened in MSFS 2020 or 2024 yet.** The MSFS package passes its file checks and the driving tests outside the simulator.
 
 ## 0.6.2
 

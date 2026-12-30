@@ -1,7 +1,9 @@
 // The few X-Plane SDK calls this plugin uses, declared by hand from the public documentation (SDK 4.0 calls, X-Plane 12 or later).
 #pragma once
 #include <stdint.h>
+#ifndef XPLM                                                            // the test outside the simulator defines its own
 #define XPLM extern "C" __declspec(dllimport)
+#endif
 typedef void* XPLMDataRef; typedef void* XPLMCommandRef; typedef void* XPLMProbeRef; typedef void* XPLMMenuID; typedef void* XPLMFlightLoopID; typedef int XPLMPluginID;
 struct XPLMProbeInfo_t { int structSize; float locationX, locationY, locationZ, normalX, normalY, normalZ, velocityX, velocityY, velocityZ; int is_wet; };
 typedef float (*XPLMFlightLoop_f)(float, float, int, void*); typedef int (*XPLMCommandCallback_f)(XPLMCommandRef, int, void*); typedef void (*XPLMMenuHandler_f)(void*, void*);
