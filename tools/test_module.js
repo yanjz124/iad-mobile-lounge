@@ -87,4 +87,13 @@ s = sim(); s.title(PM); s.run(1); s.event('GEAR_DOWN'); s.run(4); check('gear le
 { s = sim(); s.title(PM); s.world.park = 1; const hint = () => { let m = 0; s.run(2, q => m = Math.max(m, q.L('HINT'))); return m; }; const a = hint(); s.world.throttle = .5; const b = hint(); s.world.park = 0; s.world.throttle = 0; s.run(1); s.press('FRONT'); s.run(1); s.world.throttle = .5; const c = hint(); s.press('FRONT'); s.run(6); check('the lamp that blocks driving flashes', a === 0 && b === 1 && c === 2 && hint() === 0, [a, b, c].join(' ')); }
 { s = sim(); s.title(PM); s.world.throttle = .5; s.run(10); s.fall = 9; s.extra(4, [0, 0, .2, .02, .02]); const quiet = s.fall === 9; s.extra(4, [0, 0, 4, 0, -.7]); const once = s.fall === 9; s.run(.05); s.extra(4, [-.05, 0, 4, 0, -.7]); check('a kick from an obstacle is taken out, normal bumps are not', quiet && once && s.fall === 0);
   let up = 0; s.right = () => up++; for (let i = 0; i < 60; i++) { s.run(.02); s.extra(4, [0, 0, 0, 0, 0]); } for (let i = 0; i < 40; i++) { s.run(.02); s.extra(4, [1.5, 0, 0, 0, 0]); } check('on its side: put back on its wheels', up === 1 && s.mph() < 1); }
+// joystick hardware: MSFS moves these values itself when a lever or pedal is moved, whatever the binding, so the module has to read exactly them
+{ s = sim(); const at = n => s.defs[0].indexOf(n), names = Object.keys(s.world); const want = { throttle: 'GENERAL ENG THROTTLE LEVER POSITION:1', brakeL: 'BRAKE LEFT POSITION', brakeR: 'BRAKE RIGHT POSITION', park: 'BRAKE PARKING POSITION', pedals: 'RUDDER PEDAL POSITION', yoke: 'YOKE X POSITION' };
+  check('throttle, pedals, yoke and brakes come from the hardware driven values', Object.entries(want).every(([k, n]) => at(n) === names.indexOf(k)) && s.defs[7][0] === 'STEER INPUT CONTROL', s.defs[7][0]);
+  check('and are read every frame', s.req[0].d === 0 && s.req[0].period === 3); }
+for (const [title, top] of [[PM, 20], [ML, 26]]) {
+    s = sim(); s.title(title); let l = 0; s.run(3, q => { l = Math.min(.5, l+.004); q.world.throttle = l; }); s.run(40); const half = top*(.5-.03)/.97; check(title+': a lever pushed slowly to half drives at half speed', Math.abs(s.mph()-half) < .1, s.mph().toFixed(2)+' mph');
+    s.world.throttle = .2; s.run(15); const a = s.world.heading; s.world.pedals = -1; s.run(6); const b = s.world.heading; s.world.pedals = 1; s.run(12); check(title+': pedals steer left and right', b < a-.2 && s.world.heading > b+.2, [(b-a)*57.3, (s.world.heading-b)*57.3].map(x => x.toFixed(0)).join(' and ')+' deg');
+    s.world.pedals = 0; s.world.brakeL = s.world.brakeR = .5; s.run(6); check(title+': half pressed toe brakes stop it', s.mph() === 0);
+}
 console.log(failed ? `${failed} FAILED` : 'all passed'); process.exit(failed ? 1 : 0);

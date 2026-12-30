@@ -1,6 +1,8 @@
 # IAD Mobile Lounges for MSFS 2020 and 2024
 
-Version 0.6.1 was driven in MSFS 2024 at Dulles by script: driving, steering, braking, reverse, lift, rear doors and lights on both vehicles. The CAB DOORS and CANOPY buttons were clicked with a mouse. Two of the new Plane-Mate liveries were viewed in the simulator, not all of them. **Not tested in MSFS 2020 yet.** Versions 0.3.2 to 0.3.4 closed the simulator when a vehicle was selected, because of the way the 3D model files were stored. That is fixed since 0.3.5. Please delete older versions.
+For X-Plane 12 there is a separate download with its own guide.
+
+Version 0.7.0 has not been opened in MSFS yet. Version 0.6.1 was driven in MSFS 2024 at Dulles by script: driving, steering, braking, reverse, lift, rear doors and lights on both vehicles. The CAB DOORS and CANOPY buttons were clicked with a mouse. Two of the new Plane-Mate liveries were viewed in the simulator, not all of them. **Not tested in MSFS 2020 yet.** Versions 0.3.2 to 0.3.4 closed the simulator when a vehicle was selected, because of the way the 3D model files were stored. That is fixed since 0.3.5. Please delete older versions.
 
 Two drivable vehicles are included:
 
@@ -72,7 +74,7 @@ You can use the same bindings as for any airplane. Nothing has to be set up for 
 
 **It does not move?** If you open the throttle while something holds the vehicle, the lamp of that button flashes: PARK BRK, CAB DOORS or REAR DOORS.
 
-**Changed in 0.7.0:** both vehicles are rebuilt inside and out from photos. The controls are the same. The Mobile Lounge has no CANOPY button any more, because it has no canopy.
+**Changed in 0.7.0:** both vehicles are rebuilt inside and out from photos. The controls are the same in MSFS. The Mobile Lounge has no CANOPY button any more, because it has no canopy.
 
 **Changed in 0.6.2:** the walls around the end doors are closed from the inside too, and the doors have rubber seals. The plate under the gauges shows the fleet number and code of the livery.
 
@@ -143,7 +145,6 @@ If you have photos of the cab or a data sheet with the lift range, those would i
 ## Not in this version
 
 - Passengers, and docking logic with a gate or an aircraft
-- X-Plane 12
 
 ## What was checked
 

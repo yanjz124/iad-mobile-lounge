@@ -76,7 +76,7 @@ def msfs():
 
 def xplane():
     for v in ('PM', 'ML'): blender(f'X-Plane model {v}', 'tools/xplane_obj.py', v, f'build/xp/{v}')
-    python('X-Plane textures', 'tools/xplane_tex.py'); python('X-Plane plugin', 'tools/build_xpl.py'); python('X-Plane package', 'tools/xplane_package.py'); check_xplane()
+    python('X-Plane textures', 'tools/xplane_tex.py'); python('X-Plane plugin', 'tools/build_xpl.py'); run('X-Plane driving tests', os.path.abspath('build/xp/plugin/test_xplane.exe')); python('X-Plane package', 'tools/xplane_package.py'); check_xplane()
     pack('iad-mobile-lounge-xplane12', [('dist/xplane', 'IAD Mobile Lounges'), ('docs/GUIDE_XPLANE.md', 'GUIDE.md')])
 
 

@@ -36,7 +36,7 @@ Delete an older version first. Start at a ramp or gate, not in the air.
 
 ## What has been tested
 
-- **X-Plane 12 on Windows**: version 0.7.0, driving, steering, brakes, reverse, second cab, lift, doors, canopy and rear stairs, all by script. Clicking the cab buttons with a mouse and VR are not tested.
+- **X-Plane 12 on Windows**: version 0.7.0, driving, steering, brakes, reverse, second cab, lift, doors, canopy and rear stairs, all by script. After that test, the way it reads joystick hardware was changed. The change passes tests outside the simulator, and still needs a drive with a real throttle and rudder. Clicking the cab buttons with a mouse and VR are not tested.
 - **MSFS 2024**: version 0.7.0 has not been opened in the simulator yet. It passes the file checks and the driving tests outside the simulator. Version 0.6.1 was driven at Dulles by script: driving, steering, braking, reverse, lift, rear doors and lights on both vehicles.
 - **MSFS 2020**: not tested yet.
 
@@ -48,7 +48,7 @@ This is a fan project. It is not connected to the airport, the vehicle makers or
 
 ## Build from source
 
-Everything is made by code: the 3D models with Blender's Python package, the textures and sounds with numpy and Pillow, and the driving in C++. On Windows with Python 3.13, Node and Visual C++:
+Everything is made by code: the 3D models with Blender's Python package, the textures and sounds with numpy and Pillow, and the driving in C++. Both plugins are driven by tests against a small mock of their simulator. On Windows with Python 3.13, Node and Visual C++:
 
 ```powershell
 pip install -r requirements.txt
