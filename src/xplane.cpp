@@ -15,7 +15,7 @@ using namespace lounge;
 
 struct Shape { double front, rear, side, cg, stationF, stationR, eyeY; };     // axles ahead of the center of gravity, half track, height, driver's stations (z, y)
 static Spec spec; static Shape body; static State st; static Input in; static Output out;
-static bool isPM = true, wiper = false, cabinLights = true, ready = false, on = false; static double holdBrake = 0, flapAxis = -9, vy = 0, pitch = 0, roll = 0, height = 0; static int settle = 0;
+static bool isPM = true, wiper = false, cabinLights = true, ready = false, on = false; static bool holdRegular = false, holdMax = false, holdReverse = false; static double flapAxis = -9, vy = 0, pitch = 0, roll = 0, height = 0; static int settle = 0;
 static std::string home;
 static void say(const char* s) { XPLMDebugString("IAD Mobile Lounges: "); XPLMDebugString(s); XPLMDebugString("\n"); }
 
@@ -115,7 +115,7 @@ static void hear(double dt, bool quiet) {
 
 // ---- controls ----------------------------------------------------------------------------------------------------------
 enum Cmd { C_DIR, C_RAISE, C_LOWER, C_FRONT, C_REAR, C_CANOPY, C_HEAD, C_BEACON, C_MARK, C_CABIN, C_WIPER, C_PARK, C_FULL, C_DOWN, C_ENGINE, C_CAB, C_OWN,
-    C_ENG_ON = C_OWN, C_ENG_OFF, C_GEAR_UP, C_GEAR_DOWN, C_BRK, C_BRK_MAX, C_PARK_ON, C_PARK_OFF, C_NONE };
+    C_ENG_ON = C_OWN, C_ENG_OFF, C_GEAR_UP, C_GEAR_DOWN, C_BRK, C_BRK_MAX, C_PARK_ON, C_PARK_OFF, C_REV_HOLD, C_KEY_UP, C_KEY_DOWN, C_NONE };
 static const char* const OWN[C_OWN][2] = { { "direction", "Change drive direction" }, { "raise", "Raise the body a step" }, { "lower", "Lower the body a step" }, { "doors_cab", "Open or close the cab end doors" }, { "doors_rear", "Open or close the rear doors" }, { "canopy", "Extend or retract the canopy" },
     { "headlights", "Headlights" }, { "beacon", "Beacon" }, { "markers", "Marker lights" }, { "cabin_lights", "Cabin lights" }, { "wiper", "Wiper" }, { "parking_brake", "Parking brake" }, { "raise_full", "Raise the body all the way" }, { "lower_full", "Lower the body all the way" }, { "engine", "Start or stop the engine" }, { "other_cab", "Move to the other cab" } };
 struct Hook { const char* name; int cmd; XPLMCommandRef r; };
@@ -123,6 +123,7 @@ static Hook hooks[] = { { "sim/flight_controls/flaps_down", C_RAISE }, { "sim/fl
     { "sim/flight_controls/landing_gear_toggle", C_REAR }, { "sim/flight_controls/landing_gear_up", C_GEAR_UP }, { "sim/flight_controls/landing_gear_down", C_GEAR_DOWN }, { "sim/flight_controls/door_open_1", C_FRONT }, { "sim/flight_controls/door_close_1", C_FRONT },
     { "sim/engines/thrust_reverse_toggle", C_DIR }, { "sim/engines/thrust_reverse_toggle_1", C_DIR }, { "sim/flight_controls/speed_brakes_toggle", C_DIR }, { "sim/flight_controls/brakes_regular", C_BRK }, { "sim/flight_controls/brakes_max", C_BRK_MAX },
     { "sim/flight_controls/brakes_toggle_regular", C_PARK }, { "sim/flight_controls/brakes_toggle_max", C_PARK }, { "sim/flight_controls/park_brake_toggle", C_PARK }, { "sim/flight_controls/park_brake_set", C_PARK_ON }, { "sim/flight_controls/park_brake_release", C_PARK_OFF },   // the last three since 12.2
+    { "sim/engines/thrust_reverse_hold", C_REV_HOLD }, { "sim/engines/thrust_reverse_hold_1", C_REV_HOLD }, { "sim/engines/throttle_up", C_KEY_UP }, { "sim/engines/throttle_up_1", C_KEY_UP }, { "sim/engines/throttle_down", C_KEY_DOWN }, { "sim/engines/throttle_down_1", C_KEY_DOWN },
     { "sim/engines/engage_starters", C_ENG_ON }, { "sim/starters/engage_starter_1", C_ENG_ON }, { "sim/operation/auto_start", C_ENG_ON }, { "sim/operation/quick_start", C_ENG_ON }, { "sim/starters/shut_down", C_ENG_OFF }, { "sim/starters/shut_down_1", C_ENG_OFF } };
 static XPLMCommandRef ownCmd[C_OWN];
 
@@ -144,18 +145,30 @@ static void press(int c) {
         case C_CAB: otherCab(); break;
     }
 }
+// Throttle keys. If X-Plane does not move its throttle for them while the plugin moves the vehicle, the plugin does.
+static int key = 0; static double keyTime = 0, keyFrom = 0, lastThrottle = 0; static bool keyOurs = false;
+static void keyStep(double by) { if (!keyOurs) { keyOurs = true; THR.f(lastThrottle); } THR.f(lastThrottle = clampd(THR.f()+by, 0, 1)); }
+static void keyBegin(int d) { key = d; keyTime = 0; keyFrom = THR.f(); keyOurs = false; }
+static void keyEnd() { if (key && !keyOurs && THR.f() == keyFrom) keyStep(key*0.05); key = 0; }             // a tap
+static void keyHeld(double dt) { if (!key) return; keyTime += dt; if (keyOurs || (keyTime > 0.15 && THR.f() == keyFrom)) keyStep(key*0.4*dt); }
 static int onCommand(XPLMCommandRef, int phase, void* p) {
     int c = (int)(intptr_t)p; if (!on) return 1;
-    if (c == C_BRK || c == C_BRK_MAX) { holdBrake = phase == xplm_CommandEnd ? 0 : c == C_BRK ? 0.5 : 1; return 0; }
+    if (c == C_BRK || c == C_BRK_MAX || c == C_REV_HOLD) { (c == C_BRK ? holdRegular : c == C_BRK_MAX ? holdMax : holdReverse) = phase != xplm_CommandEnd; return 0; }
+    if (c == C_KEY_UP || c == C_KEY_DOWN) { if (phase == xplm_CommandBegin) keyBegin(c == C_KEY_UP ? 1 : -1); else if (phase == xplm_CommandEnd) keyEnd(); return 1; }      // X-Plane gets them too
     if (phase == xplm_CommandBegin) press(c);
     return 0;
 }
-// A flap lever or axis works like a lift lever: up is lowered, fully extended is raised.
-static void flapLever(double part) { if (fabs(part-flapAxis) < 0.02) return; bool first = flapAxis < -1; flapAxis = part; if (!first || part > 0.05) liftTo(st, spec, part < 0.03 ? 0 : part > 0.97 ? 1 : part); }
+// A flap lever or axis works like a lift lever: up is lowered, fully extended is raised. Where it stands after loading changes nothing. Moved up while driving, it lowers the body at the next stop.
+static bool lowerLater = false;
+static void flapLever(double part) {
+    double to = part < 0.03 ? 0 : part > 0.97 ? 1 : part;
+    if (fabs(part-flapAxis) >= 0.02) { bool first = flapAxis < -1; flapAxis = part; lowerLater = false; if (!first) lowerLater = !liftTo(st, spec, to) && to*spec.liftMax < st.liftTarget; }
+    else if (lowerLater && liftTo(st, spec, to)) lowerLater = false;
+}
 
 // Hardware axes by what they are set up for, numbered as in X-Plane's list of joystick axis assignments.
 enum { AX_ROLL = 2, AX_YAW = 3, AX_THROTTLE = 4, AX_TOE_L = 6, AX_TOE_R = 7, AX_FLAPS = 11, AX_REVERSE = 16, AX_THROTTLE1 = 20, AX_REVERSE1 = 32, AX_TILLER = 37, AX_THROTTLE5 = 53, AX_COUNT = 57 };
-static Source axes[AX_COUNT]; static Pick pThrottle, pRoll, pYaw, pToeL, pToeR, pFlaps; static ReverseLever reverse; static int told = -2; static bool toldBelow = false;
+static Source axes[AX_COUNT]; static Pick pThrottle, pRoll, pYaw, pToeL, pToeR, pFlaps; static ReverseLever reverse[5]; static unsigned told = 0; static bool toldBelow = false;
 static void readAxes() {
     int ok[AX_COUNT] = {}; float a[AX_COUNT] = {}; if (AXES.r && AXES_OK.r) { XPLMGetDatavi(AXES_OK.r, ok, 0, AX_COUNT); XPLMGetDatavf(AXES.r, a, 0, AX_COUNT); }
     for (int i = 0; i < AX_COUNT; i++) axes[i] = { ok[i] != 0, ok[i] ? a[i] : 0.0 };
@@ -170,14 +183,18 @@ static double throttle(double dt) {
         s[i+1].value = fmax(s[i+1].value, 0);                              // what an axis reports in a reverse range is not documented, so it never backs up by itself
     }
     double t = pThrottle.read(s, N+1, dt);
-    if (pThrottle.use != told) { told = pThrottle.use; snprintf(b, sizeof b, told > 0 ? "throttle follows joystick axis %d, now at %.2f; X-Plane's own value is %.2f" : "throttle follows X-Plane's own value", told > 0 ? LEVERS[told-1] : 0, t, THR.f()); say(b); }
-    for (int i : { (int)AX_REVERSE, (int)AX_REVERSE1, AX_REVERSE1+1, AX_REVERSE1+2, AX_REVERSE1+3 }) if (axes[i].there) back = fmax(back, axes[i].value);
-    back = reverse.read(back); return back > 0 ? -back : fmax(t, -1);
+    int u = pThrottle.use; if (!(told & (1u << (u+1)))) {                  // each source is named once after loading
+        told |= 1u << (u+1); if (u > 0) snprintf(b, sizeof b, "throttle follows joystick axis %d, now at %.2f; X-Plane's own value is %.2f", LEVERS[u-1], t, THR.f());
+        else snprintf(b, sizeof b, u < 0 ? "throttle waits until a lever moves" : "throttle follows X-Plane's own value"); say(b);
+    }
+    static const int REVERSE[] = { AX_REVERSE, AX_REVERSE1, AX_REVERSE1+1, AX_REVERSE1+2, AX_REVERSE1+3 }; for (int i = 0; i < 5; i++) back = fmax(back, reverse[i].read(axes[REVERSE[i]]));
+    return back > 0 ? -back : holdReverse ? -0.25*fmax(t, 0) : fmax(t, -1);   // a quarter of the range below idle is full speed backward
 }
+static void afterReplay() { Pick* p[] = { &pThrottle, &pRoll, &pYaw, &pToeL, &pToeR, &pFlaps }; Ref* r[] = { &THR, &YOKE, &PEDALS, &BRK_L, &BRK_R, &FLAP }; for (int i = 0; i < 6; i++) p[i]->resume(r[i]->f()); }
 static void readControls(double dt) {
-    in = Input(); readAxes(); in.throttle = throttle(dt); in.brake = fmax(holdBrake, fmax(either(pToeL, BRK_L, AX_TOE_L, dt), either(pToeR, BRK_R, AX_TOE_R, dt))); in.park = PARK.f() > 0.5; in.headlights = LANDING.i() || TAXI.i(); in.wiper = wiper;
+    in = Input(); readAxes(); keyHeld(dt); in.throttle = throttle(dt); if (in.throttle >= 0 && !key) lastThrottle = in.throttle; in.brake = fmax(holdMax ? 1 : holdRegular ? 0.5 : 0, fmax(either(pToeL, BRK_L, AX_TOE_L, dt), either(pToeR, BRK_R, AX_TOE_R, dt))); in.park = PARK.f() > 0.5; in.headlights = LANDING.i() || TAXI.i(); in.wiper = wiper;
     const double by[3] = { either(pYaw, PEDALS, AX_YAW, dt), either(pRoll, YOKE, AX_ROLL, dt), axes[AX_TILLER].value }; for (double x : by) if (fabs(x) > fabs(in.steer)) in.steer = x;    // whichever is moved furthest
-    in.steer = shape(in.steer); if (in.brake < 0.04) in.brake = 0; in.rearView = !isPM && !EXTERNAL.i() && HEAD_Z.f() > 0; flapLever(either(pFlaps, FLAP, AX_FLAPS, dt));
+    in.steer = shape(in.steer); if (in.brake < 0.04) in.brake = 0; in.rearView = !isPM && !EXTERNAL.i() && HEAD_Z.f() > 0; double flap = either(pFlaps, FLAP, AX_FLAPS, dt); if (pFlaps.use >= 0) flapLever(flap); else flapAxis = flapAxis < -1 ? 0 : flapAxis;
 }
 
 // ---- movement ------------------------------------------------------------------------------------------------------------
@@ -208,6 +225,7 @@ static float loop(float since, float, int, void*) {
     int one = 1, zero = 0; XPLMSetDatavi(PATH.r, replay ? &zero : &one, 0, 1); if (BATTERY.r) XPLMSetDatavi(BATTERY.r, &one, 0, 1);
     // an aircraft file needs an engine; keep that one stopped, or X-Plane plays its jet sound over the diesel
     float still = 0; if (JET_N1.r) XPLMSetDatavf(JET_N1.r, &still, 0, 1); if (JET_N2.r) XPLMSetDatavf(JET_N2.r, &still, 0, 1); if (JET_ON.r) XPLMSetDatavi(JET_ON.r, &zero, 0, 1);
+    static bool was = false; if (was && !replay) afterReplay(); was = replay;
     if (!replay) { if (dt > 0) { readControls(dt); for (double left = dt; left > 1e-6; left -= 0.05) step(st, spec, in, fmin(left, 0.05)); } publish(); if (dt > 0 || settle > 0) move(dt); }
     hear(since, paused || replay); testCamera(); return -1;
 }
@@ -232,8 +250,8 @@ static void begin() {                                                  // a vehi
     char file[512] = "", path[1024] = ""; XPLMGetNthAircraftModel(0, file, path); isPM = strstr(file, "PlaneMate") != 0;
     spec = isPM ? planeMate() : mobileLounge();
 #include "xplane_shape.inc"
-    bool engine = RUNNING.i() != 0; st = State(); if (!engine) { st.engine = false; st.rpm = 0; } wiper = false; cabinLights = true; holdBrake = 0; flapAxis = -9; settle = 3; on = true;
-    pThrottle = pRoll = pYaw = pToeL = pToeR = pFlaps = Pick(); reverse = ReverseLever(); told = -2; toldBelow = false;
+    bool engine = RUNNING.i() != 0; st = State(); if (!engine) { st.engine = false; st.rpm = 0; } wiper = false; cabinLights = true; holdRegular = holdMax = holdReverse = false; key = 0; lastThrottle = 0; lowerLater = false; flapAxis = -9; settle = 3; on = true;
+    pThrottle = pRoll = pYaw = pToeL = pToeR = pFlaps = Pick(); for (ReverseLever& r : reverse) r = ReverseLever(); told = 0; toldBelow = false;
     if (sounds.empty()) makeSounds();
 }
 

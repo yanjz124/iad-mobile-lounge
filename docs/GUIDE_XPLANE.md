@@ -20,12 +20,12 @@ The usual airplane controls work. Nothing has to be set up for the vehicles, as 
 
 | Action | On your hardware | Menu, or command to bind | Cab button |
 |---|---|---|---|
-| Drive | Throttle. With several levers, the one moved last counts, also if it is set up as throttle 1 to 8 | | |
-| Back up | Thrust reverser toggle or speed brake toggle, then throttle forward. Or a lever set up as a reverse axis | Change drive direction | FWD/REV |
+| Drive | Throttle. With several levers, the one moved last counts, also if it is set up as throttle 1 to 8. Or the throttle keys, F1 and F2 | | |
+| Back up | Thrust reverser toggle or speed brake toggle, then throttle forward. A held reverser switch works too, or a lever set up as a reverse axis | Change drive direction | FWD/REV |
 | Steer | Rudder pedals, yoke or stick left and right, or tiller. The one moved furthest counts | | |
 | Brake | Toe brakes, or the regular and maximum brake commands | | |
 | Parking brake | Parking brake switch, or the B and V keys | Parking brake | PARK BRK |
-| Raise body | Flaps down, one step at a time. A flap axis sets the height | Raise the body a step, or all the way | RAISE |
+| Raise body | Flaps down, one step at a time. A flap axis sets the height, once you move it | Raise the body a step, or all the way | RAISE |
 | Lower body | Flaps up | Lower the body a step, or all the way | LOWER |
 | Rear doors | Landing gear: up opens, down closes | Open or close the rear doors | REAR DOORS |
 | Cab end doors | Open door 1 | Open or close the cab end doors | CAB DOORS |
@@ -39,7 +39,13 @@ All of these are in X-Plane's aircraft menu too. To put one on a key or button, 
 
 **It does not move?** If you open the throttle while something holds the vehicle, the lamp of that button flashes: PARK BRK, CAB DOORS or REAR DOORS. It starts with the parking brake as X-Plane sets it.
 
-**No lamp flashes, and the throttle does nothing?** Look for `IAD Mobile Lounges:` in `Log.txt` in the X-Plane folder. It says which joystick axis the throttle follows. "X-Plane's own value" there means that no lever was found: assign it as Throttle in the Joystick settings. When you report a problem, please send these lines.
+**No lamp flashes, and the throttle does nothing?**
+
+1. Start the engine, if you began with it off: engage starter, or the engine entry in the aircraft menu.
+2. Move the throttle lever. With several levers, nothing counts until you move one.
+3. Look for `IAD Mobile Lounges:` in `Log.txt` in the X-Plane folder. It names the joystick axis that the throttle follows. If it names none after you moved the lever, assign the lever as Throttle in the Joystick settings.
+
+When you report a problem, please send those lines.
 
 - The throttle sets a speed, like a governor.
 - Direction, doors, lift and canopy only respond when the vehicle is stopped.
